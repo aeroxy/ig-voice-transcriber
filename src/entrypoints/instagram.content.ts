@@ -195,11 +195,17 @@ export default defineContentScript({
     scan()
 
     // The thread is virtualised and messages arrive over the socket, so clips
-    // appear long after load. Debounced because Instagram mutates constantly.
-    let queued = 0
+    // appear long after load. Throttled because Instagram mutates constantly, and
+    // not debounced: a busy feed may never pause for 250 ms, so a timer that every
+    // mutation restarts might never fire.
+    let queued = false
     const observer = new MutationObserver(() => {
-      clearTimeout(queued)
-      queued = window.setTimeout(scan, 250)
+      if (queued) return
+      queued = true
+      setTimeout(() => {
+        queued = false
+        scan()
+      }, 250)
     })
     observer.observe(document.body, { childList: true, subtree: true })
   },
