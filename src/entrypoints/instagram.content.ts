@@ -186,7 +186,9 @@ function scan(): void {
 }
 
 export default defineContentScript({
-  matches: ['*://*.instagram.com/direct/*'],
+  // Site-wide for the same reason as instagram-main.content.ts, and it has to
+  // stay in step with it: this script alone mounts a button that cannot work.
+  matches: ['*://*.instagram.com/*'],
   runAt: 'document_idle',
   main() {
     injectStyles()

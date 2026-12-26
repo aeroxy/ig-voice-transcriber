@@ -32,7 +32,10 @@ function recordSource(): RecordSourceLike | null {
 }
 
 export default defineContentScript({
-  matches: ['*://*.instagram.com/direct/*'],
+  // The whole site, not just /direct/: Instagram is a single-page app, and
+  // Chrome matches a content script against the url at injection time only. A tab
+  // opened at `/` that then routes to a thread would never get this script.
+  matches: ['*://*.instagram.com/*'],
   world: 'MAIN',
   // Before the isolated script, which runs at document_idle: Chrome injects all
   // document_start scripts first, so the listener is guaranteed to exist by the
